@@ -4,4 +4,5 @@ requests>=2.31,<3
 duckdb>=1.0,<2
 dbt-duckdb>=1.8,<2
 prefect>=3.0,<4
+fastapi<0.155  # le serveur Prefect 3 ne démarre pas avec les versions plus récentes
 prometheus-client>=0.20,<1
