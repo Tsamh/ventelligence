@@ -51,9 +51,11 @@ def etl_ventes(avec_dbt: bool = True) -> dict:
     except Exception as exc:
         pipeline.journaliser_run(cfg, run_id, "echec", extraites=ext.total if ext else 0,
                                  rejetees=len(res.rejets) if res else 0, message=str(exc)[:500])
+        m.dernier_run_ok.set(0)
         m.pousser(cfg.pushgateway_url)
         raise
     m.dernier_succes.set_to_current_time()
+    m.dernier_run_ok.set(1)
     pipeline.journaliser_run(cfg, run_id, "succes", extraites=ext.total, chargees=n,
                              rejetees=len(res.rejets))
     m.pousser(cfg.pushgateway_url)

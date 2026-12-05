@@ -27,6 +27,8 @@ class Metriques:
                                  ["etape"], registry=self.registry)
         self.dernier_succes = Gauge("ventelligence_dernier_succes_timestamp",
                                     "Horodatage du dernier run réussi", registry=self.registry)
+        self.dernier_run_ok = Gauge("ventelligence_dernier_run_ok",
+                                    "1 si le dernier run a réussi, 0 sinon", registry=self.registry)
         self.echecs = Counter("ventelligence_echecs", "Runs en échec", ["etape"],
                               registry=self.registry)
         self.tests_dbt_en_echec = Gauge("ventelligence_tests_dbt_en_echec",

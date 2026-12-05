@@ -43,7 +43,43 @@ def test_run_en_echec_est_journalise(sources_dir, tmp_path):
     con.close()
 
 
+def test_metriques_chronometre_et_echecs():
+    m = Metriques()
+    with pytest.raises(ValueError):
+        with m.chrono("extraction"):
+            raise ValueError("boum")
+    assert m.registry.get_sample_value("ventelligence_echecs_total", {"etape": "extraction"}) == 1
+    assert m.registry.get_sample_value("ventelligence_duree_etape_secondes",
+                                       {"etape": "extraction"}) >= 0
+
+
 def test_pousser_sans_gateway_ne_casse_rien():
     m = Metriques()
     assert m.pousser(None) is False
     assert m.pousser("127.0.0.1:9") is False
+
+
+def test_pousser_vers_un_pushgateway():
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    recu = {}
+
+    class Gateway(BaseHTTPRequestHandler):
+        def do_PUT(self):  # noqa: N802
+            recu["chemin"] = self.path
+            recu["corps"] = self.rfile.read(int(self.headers["Content-Length"])).decode()
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), Gateway)
+    threading.Thread(target=srv.handle_request, daemon=True).start()
+    m = Metriques()
+    m.lignes_chargees.set(42)
+    assert m.pousser(f"127.0.0.1:{srv.server_address[1]}") is True
+    srv.server_close()
+    assert recu["chemin"] == "/metrics/job/ventelligence_etl"
+    assert "ventelligence_lignes_chargees 42.0" in recu["corps"]

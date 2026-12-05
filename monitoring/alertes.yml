@@ -1,0 +1,25 @@
+groups:
+  - name: ventelligence
+    rules:
+      - alert: PipelineVentesEnRetard
+        expr: time() - ventelligence_dernier_succes_timestamp > 26 * 3600
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: "Aucun run réussi du pipeline des ventes depuis plus de 26 h"
+      - alert: PipelineVentesEnEchec
+        expr: ventelligence_dernier_run_ok == 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Le dernier run du pipeline des ventes a échoué"
+      - alert: TauxDeRejetEleve
+        expr: sum(ventelligence_lignes_rejetees) / sum(ventelligence_lignes_extraites) > 0.10
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Plus de 10 % des lignes extraites sont rejetées"
+      - alert: TestsDbtEnEchec
+        expr: ventelligence_tests_dbt_en_echec > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Des tests dbt échouent sur l'entrepôt"
