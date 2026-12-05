@@ -50,9 +50,10 @@ def extraire_api(base_url: str, per_page: int = 200, max_retries: int = 3, backo
                                   max_retries, backoff, timeout)
         total = int(corps.get("total_pages", 1))
         for commande in corps.get("data", []):
-            for item in commande.get("items") or []:
+            for position, item in enumerate(commande.get("items") or [], start=1):
                 lignes.append({
                     "order_id": commande.get("order_id"),
+                    "ligne": position,
                     "created_at": commande.get("created_at"),
                     "status": commande.get("status"),
                     "customer_country": commande.get("customer_country"),
@@ -62,7 +63,7 @@ def extraire_api(base_url: str, per_page: int = 200, max_retries: int = 3, backo
                 })
         page += 1
     log.info("API boutique : %s lignes extraites sur %s pages", len(lignes), total)
-    return pd.DataFrame(lignes, columns=["order_id", "created_at", "status", "customer_country",
+    return pd.DataFrame(lignes, columns=["order_id", "ligne", "created_at", "status", "customer_country",
                                          "sku", "quantity", "unit_price"])
 
 
