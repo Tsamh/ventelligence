@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: dim_produits
+    columns:
+      - name: produit_id
+        tests: [unique, not_null]
+  - name: dim_dates
+    columns:
+      - name: jour
+        tests: [unique, not_null]
+  - name: fct_ventes
+    description: Table de faits des ventes enrichies (catégorie, écart au prix catalogue).
+    columns:
+      - name: vente_id
+        tests: [unique, not_null]
+      - name: jour
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_dates')
+                field: jour
+  - name: mart_top_produits
+    description: Classement des produits par chiffre d'affaires.
+    columns:
+      - name: produit_id
+        tests: [unique]
+  - name: mart_ventes_journalieres
+    description: Activité quotidienne par canal (pics d'activité, panier moyen).
+  - name: mart_tendances_mensuelles
+    description: Chiffre d'affaires mensuel par canal et croissance d'un mois sur l'autre.
+  - name: mart_qualite
+    description: Nombre de lignes rejetées par run, canal et motif.

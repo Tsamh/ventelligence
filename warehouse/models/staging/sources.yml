@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Données nettoyées chargées par le pipeline Python.
+    tables:
+      - name: ventes
+        columns:
+          - name: vente_id
+            tests: [unique, not_null]
+      - name: produits
+        columns:
+          - name: produit_id
+            tests: [unique, not_null]
+      - name: rejets
+      - name: runs

@@ -1,0 +1,9 @@
+# Entrepôt local DuckDB par défaut. Pour passer sur un entrepôt cloud, ajouter
+# une cible (adaptateurs dbt-bigquery ou dbt-snowflake) et lancer dbt avec --target.
+ventelligence:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', '../data/warehouse/ventelligence.duckdb') }}"
+      threads: 4
