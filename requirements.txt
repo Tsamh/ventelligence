@@ -1,0 +1,7 @@
+pandas>=2.0,<3
+SQLAlchemy>=2.0,<3
+requests>=2.31,<3
+duckdb>=1.0,<2
+dbt-duckdb>=1.8,<2
+prefect>=3.0,<4
+prometheus-client>=0.20,<1
